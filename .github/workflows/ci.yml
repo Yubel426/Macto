@@ -25,14 +25,13 @@ jobs:
           TARGET_ARCH: ${{ matrix.arch }}
         run: ./scripts/build-app.sh
       - name: Verify architecture
-        run: lipo "build/Traffic Lights Plus.app/Contents/MacOS/TrafficLightsPlus" -verify_arch "${{ matrix.arch }}"
+        run: lipo "build/Macto.app/Contents/MacOS/Macto" -verify_arch "${{ matrix.arch }}"
       - name: Verify signature
-        run: codesign --verify --deep --strict "build/Traffic Lights Plus.app"
-      - name: Verify Sparkle integration
+        run: codesign --verify --deep --strict "build/Macto.app"
+      - name: Verify dependency-free bundle
         run: |
-          test -d "build/Traffic Lights Plus.app/Contents/Frameworks/Sparkle.framework"
-          test "$(plutil -extract SUFeedURL raw "build/Traffic Lights Plus.app/Contents/Info.plist")" = \
-            "https://liu223344.github.io/traffic-light-plus/appcast-${{ matrix.arch }}.xml"
+          test ! -d "build/Macto.app/Contents/Frameworks"
+          ! plutil -extract SUFeedURL raw "build/Macto.app/Contents/Info.plist"
 
   sanitizers:
     name: ${{ matrix.sanitizer }} Sanitizer

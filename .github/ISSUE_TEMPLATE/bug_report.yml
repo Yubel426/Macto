@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible Traffic Lights+ problem
+description: Report a reproducible Macto problem
 title: "[Bug] "
 labels: [bug]
 body:

@@ -13,7 +13,7 @@
 
 ## 1.4.1 - 2026-07-22
 
-- Added a persistent option to hide the Traffic Lights+ menu bar icon while keeping Settings recoverable by reopening the app.
+- Added a persistent option to hide the Macto menu bar icon while keeping Settings recoverable by reopening the app.
 - Added multi-selection when choosing applications for the quit-on-close list.
 - Fixed enlarged zoom-button clicks in Safari Web Apps after opening the native zoom and tiling menu.
 - Left all minimized-window restoration to the Dock so every application keeps the native macOS transition without an Accessibility-driven flash.

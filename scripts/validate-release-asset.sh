@@ -14,12 +14,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
 case "$ARCH" in
-    arm64)
-        EXPECTED_FEED="https://liu223344.github.io/traffic-light-plus/appcast-arm64.xml"
-        ;;
-    x86_64)
-        EXPECTED_FEED="https://liu223344.github.io/traffic-light-plus/appcast-x86_64.xml"
-        ;;
+    arm64|x86_64) ;;
     *)
         echo "Unsupported architecture: $ARCH" >&2
         exit 64
@@ -34,20 +29,14 @@ if [[ -z "$APP" ]]; then
 fi
 
 INFO="$APP/Contents/Info.plist"
-BINARY="$APP/Contents/MacOS/TrafficLightsPlus"
-FRAMEWORK="$APP/Contents/Frameworks/Sparkle.framework"
+BINARY="$APP/Contents/MacOS/Macto"
 
 [[ "$(plutil -extract CFBundleShortVersionString raw "$INFO")" == "$EXPECTED_VERSION" ]]
 [[ "$(plutil -extract CFBundleVersion raw "$INFO")" == "$EXPECTED_BUILD" ]]
 [[ "$(plutil -extract LSMinimumSystemVersion raw "$INFO")" == "13.0" ]]
-[[ "$(plutil -extract SUFeedURL raw "$INFO")" == "$EXPECTED_FEED" ]]
-[[ -n "$(plutil -extract SUPublicEDKey raw "$INFO")" ]]
-[[ -d "$FRAMEWORK" ]]
+[[ ! -d "$APP/Contents/Frameworks" ]]
 
 lipo "$BINARY" -verify_arch "$ARCH"
-lipo "$FRAMEWORK/Versions/B/Sparkle" -verify_arch "$ARCH"
-otool -L "$BINARY" | grep -q '@rpath/Sparkle.framework/Versions/B/Sparkle'
-otool -l "$BINARY" | grep -q '@executable_path/../Frameworks'
 codesign --verify --deep --strict "$APP"
 
 echo "Validated $ZIP ($ARCH, $EXPECTED_VERSION build $EXPECTED_BUILD)"

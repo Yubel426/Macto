@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import TrafficLightsPlus
+@testable import Macto
 
 @Test func dockClickIntentDistinguishesMinimizeRestoreAndNormalActivation() {
     #expect(DockClickController.clickIntent(
@@ -45,7 +45,7 @@ import Testing
     ) == nil)
 }
 
-@Test func stageManagerRestoreUsesWindowVisibilityBeforeTheDockHandlesTheClick() {
+@Test func dockRestoreUsesWindowVisibilityBeforeTheDockHandlesTheClick() {
     #expect(DockClickController.observedClickIntent(
         featureEnabled: true,
         clickedBundleIdentifier: "com.example.Editor",
@@ -176,70 +176,26 @@ import Testing
 
     #expect(DockClickController.handlingMode(
         featureEnabled: true,
-        stageManagerEnabled: true,
         location: CGPoint(x: 400, y: 400),
         dockFrame: dockFrame
     ) == .ignore)
     #expect(DockClickController.handlingMode(
         featureEnabled: true,
-        stageManagerEnabled: true,
-        location: CGPoint(x: 400, y: 840),
-        dockFrame: dockFrame
-    ) == .observeOnly)
-    #expect(DockClickController.handlingMode(
-        featureEnabled: true,
-        stageManagerEnabled: false,
         location: CGPoint(x: 400, y: 840),
         dockFrame: dockFrame
     ) == .observeOnly)
     #expect(DockClickController.handlingMode(
         featureEnabled: false,
-        stageManagerEnabled: false,
         location: CGPoint(x: 400, y: 840),
         dockFrame: dockFrame
     ) == .ignore)
     #expect(DockClickController.handlingMode(
         featureEnabled: true,
-        stageManagerEnabled: false,
         location: CGPoint(x: 400, y: 840),
         dockFrame: nil
     ) == .ignore)
 }
 
-@Test func stageManagerUsesANonBlockingEventTap() {
-    #expect(DockClickController.eventTapOptions(stageManagerEnabled: true) == .listenOnly)
-    #expect(DockClickController.eventTapOptions(stageManagerEnabled: false) == .listenOnly)
-}
-
-@Test func dockMinimizeNeverUsesStaleOverlaysWhenTrafficLightsAreDisabled() {
-    #expect(WindowTracker.shouldUseOverlayMinimize(
-        overlaysEnabled: true,
-        overlayAvailable: true
-    ))
-    #expect(!WindowTracker.shouldUseOverlayMinimize(
-        overlaysEnabled: false,
-        overlayAvailable: true
-    ))
-    #expect(!WindowTracker.shouldUseOverlayMinimize(
-        overlaysEnabled: true,
-        overlayAvailable: false
-    ))
-}
-
-@Test func windowTrackingStopsOnlyWhenBothIndependentFeaturesAreInactive() {
-    #expect(WindowTracker.shouldTrackWindows(
-        overlaysEnabled: true,
-        quitOnCloseEnabled: false,
-        hasQuitOnCloseApplications: false
-    ))
-    #expect(WindowTracker.shouldTrackWindows(
-        overlaysEnabled: false,
-        quitOnCloseEnabled: true,
-        hasQuitOnCloseApplications: true
-    ))
-    #expect(!WindowTracker.shouldTrackWindows(
-        overlaysEnabled: false,
-        quitOnCloseEnabled: true,
-        hasQuitOnCloseApplications: false
-    ))
+@Test func dockClickUsesANonBlockingEventTap() {
+    #expect(DockClickController.eventTapOptions == .listenOnly)
 }

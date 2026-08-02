@@ -1,6 +1,6 @@
 # Contributing
 
-感谢参与 Traffic Lights+。
+感谢参与 Macto。
 
 ## 开发流程
 

@@ -25,43 +25,8 @@ enum AppString: String, CaseIterable {
     case settingsWindowTitle = "settings.window.title"
     case settingsSubtitle = "settings.subtitle"
     case languageLabel = "language.label"
-    case menuBarIconVisible = "menu_bar_icon.visible"
-    case menuBarIconVisibleHelp = "menu_bar_icon.visible.help"
-    case overlayEnabled = "overlay.enabled"
-    case livePreview = "preview.title"
-    case appearance = "appearance.title"
-    case appearanceMacOS = "appearance.macos"
-    case appearanceEdgeSquares = "appearance.edge_squares"
-    case buttonSize = "button.size"
-    case restoreDefault = "button.restore_default"
-    case buttonSpacing = "button.spacing"
-    case restoreSystemSpacing = "button.restore_system_spacing"
-    case systemSpacing = "button.spacing.system"
-    case hiddenTrafficLights = "hidden_traffic_lights.title"
-    case revealMode = "hidden_traffic_lights.reveal_mode"
-    case revealGroup = "hidden_traffic_lights.group"
-    case revealSingle = "hidden_traffic_lights.single"
-    case fullScreenInDevelopment = "fullscreen.in_development"
     case dockClickMinimize = "dock_click.title"
     case dockClickMinimizeHelp = "dock_click.help"
-    case stageManagerCloseButtons = "stage_manager_close.title"
-    case stageManagerCloseButtonsHelp = "stage_manager_close.help"
-    case stageManagerCloseAction = "stage_manager_close.action"
-    case softwareUpdates = "software_updates.title"
-    case automaticallyCheckForUpdates = "software_updates.automatic_check"
-    case automaticallyDownloadUpdates = "software_updates.automatic_download"
-    case checkForUpdates = "software_updates.check_now"
-    case updatesUnavailable = "software_updates.unavailable"
-    case buttonActions = "button_actions.title"
-    case redButton = "button.red"
-    case yellowButton = "button.yellow"
-    case greenButton = "button.green"
-    case behaviorCloseWindow = "behavior.close_window"
-    case behaviorQuitApplication = "behavior.quit_application"
-    case behaviorMinimizeWindow = "behavior.minimize_window"
-    case behaviorZoomWindow = "behavior.zoom_window"
-    case behaviorHideApplication = "behavior.hide_application"
-    case behaviorDoNothing = "behavior.do_nothing"
     case quitOnCloseEnabled = "quit_on_close.enabled"
     case quitOnCloseHelp = "quit_on_close.help"
     case quitOnCloseApplications = "quit_on_close.title"
@@ -80,7 +45,6 @@ enum AppString: String, CaseIterable {
     case missingBundleIdentifier = "quit_on_close.error.missing_bundle_identifier"
     case ok = "common.ok"
     case menuSettings = "menu.settings"
-    case menuEnableOverlays = "menu.enable_overlays"
     case menuEnableDockClick = "menu.enable_dock_click"
     case menuQuit = "menu.quit"
 }
@@ -97,15 +61,11 @@ enum AppLocalization {
     }
 
     static func missingKeys(for language: AppLanguage) -> [AppString] {
-        AppString.allCases.filter {
-            string($0, language: language) == $0.rawValue
-        }
+        AppString.allCases.filter { string($0, language: language) == $0.rawValue }
     }
 
     private static let tables: [AppLanguage: [String: String]] = Dictionary(
-        uniqueKeysWithValues: AppLanguage.allCases.map { language in
-            (language, loadTable(for: language))
-        }
+        uniqueKeysWithValues: AppLanguage.allCases.map { ($0, loadTable(for: $0)) }
     )
 
     private static func table(for language: AppLanguage) -> [String: String] {

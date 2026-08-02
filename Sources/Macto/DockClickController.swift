@@ -53,22 +53,19 @@ final class DockClickController {
 
     private let preferences: Preferences
     private let minimizeHandler: (pid_t) -> Bool
-    private let logger = Logger(subsystem: "app.trafficlightsplus.mac", category: "dock-click")
+    private let logger = Logger(subsystem: "app.macto.mac", category: "dock-click")
     private let systemWideElement = AXUIElementCreateSystemWide()
     private let dockFrameQueryQueue = DispatchQueue(
-        label: "app.trafficlightsplus.mac.dock-frame",
+        label: "app.macto.mac.dock-frame",
         qos: .utility
     )
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
-    private var installedEventTapOptions: CGEventTapOptions?
     private var retryTimer: Timer?
     private var dockFrameTimer: Timer?
-    private var stageManagerTimer: Timer?
     private var workspaceObserver: NSObjectProtocol?
     private var candidate: DockClickCandidate?
     private var cachedDockFrame: CGRect?
-    private var cachedStageManagerEnabled = false
     private var cachedFrontmostBundleIdentifier: String?
     private var cachedFrontmostPID: pid_t?
     private var dockMinimizedApplicationPIDs = Set<pid_t>()
@@ -94,9 +91,6 @@ final class DockClickController {
         dockFrameTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             self?.refreshDockFrame()
         }
-        stageManagerTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            self?.refreshStageManagerState()
-        }
         installEventTapIfPossible()
         scheduleEventTapRetryIfNeeded()
     }
@@ -104,7 +98,6 @@ final class DockClickController {
     deinit {
         retryTimer?.invalidate()
         dockFrameTimer?.invalidate()
-        stageManagerTimer?.invalidate()
         if let workspaceObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(workspaceObserver)
         }
@@ -166,7 +159,6 @@ final class DockClickController {
 
     static func handlingMode(
         featureEnabled: Bool,
-        stageManagerEnabled: Bool,
         location: CGPoint,
         dockFrame: CGRect?
     ) -> DockClickHandlingMode {
@@ -176,9 +168,7 @@ final class DockClickController {
         return .observeOnly
     }
 
-    static func eventTapOptions(stageManagerEnabled: Bool) -> CGEventTapOptions {
-        .listenOnly
-    }
+    static var eventTapOptions: CGEventTapOptions { .listenOnly }
 
     fileprivate func handleEvent(type: CGEventType, event: CGEvent) {
         let featureEnabled = preferences.dockClickMinimizesActiveWindow
@@ -191,7 +181,6 @@ final class DockClickController {
         let timestamp = ProcessInfo.processInfo.systemUptime
         let handlingMode = Self.handlingMode(
             featureEnabled: featureEnabled,
-            stageManagerEnabled: cachedStageManagerEnabled,
             location: location,
             dockFrame: cachedDockFrame
         )
@@ -202,8 +191,8 @@ final class DockClickController {
 
         let frontmostBundleIdentifier = cachedFrontmostBundleIdentifier
         let frontmostPID = cachedFrontmostPID
-        // AX minimized state is reliable here; Stage Manager can keep minimized
-        // windows in WindowServer's on-screen list.
+        // AX minimized state is reliable here; macOS can keep minimized windows
+        // in WindowServer's on-screen list.
         let hadVisibleWindow = type == .leftMouseDown
             && frontmostPID.map { windowState(pid: $0).hasVisibleWindow } == true
         DispatchQueue.main.async { [weak self] in
@@ -232,7 +221,7 @@ final class DockClickController {
         let mask = CGEventMask(1 << CGEventType.leftMouseDown.rawValue)
             | CGEventMask(1 << CGEventType.leftMouseUp.rawValue)
         let context = Unmanaged.passUnretained(self).toOpaque()
-        let options = Self.eventTapOptions(stageManagerEnabled: cachedStageManagerEnabled)
+        let options = Self.eventTapOptions
         guard let tap = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
@@ -247,7 +236,6 @@ final class DockClickController {
 
         eventTap = tap
         runLoopSource = source
-        installedEventTapOptions = options
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: tap, enable: true)
         retryTimer?.invalidate()
@@ -269,20 +257,6 @@ final class DockClickController {
         if let eventTap { CFMachPortInvalidate(eventTap) }
         runLoopSource = nil
         eventTap = nil
-        installedEventTapOptions = nil
-    }
-
-    private func refreshStageManagerState() {
-        let enabled = stageManagerIsEnabled()
-        guard enabled != cachedStageManagerEnabled else { return }
-        cachedStageManagerEnabled = enabled
-        candidate = nil
-
-        let requiredOptions = Self.eventTapOptions(stageManagerEnabled: enabled)
-        guard installedEventTapOptions != requiredOptions else { return }
-        invalidateEventTap()
-        installEventTapIfPossible()
-        scheduleEventTapRetryIfNeeded()
     }
 
     private func handleObservedEvent(
@@ -396,7 +370,6 @@ final class DockClickController {
         let frontmostApplication = NSWorkspace.shared.frontmostApplication
         cachedFrontmostBundleIdentifier = frontmostApplication?.bundleIdentifier
         cachedFrontmostPID = frontmostApplication?.processIdentifier
-        cachedStageManagerEnabled = stageManagerIsEnabled()
         refreshDockFrame()
     }
 
@@ -482,15 +455,6 @@ final class DockClickController {
             minimizedStates: minimizedStates,
             hasOnScreenWindow: hasOnScreenWindow(pid: pid)
         )
-    }
-
-    private func stageManagerIsEnabled() -> Bool {
-        let applicationID = "com.apple.WindowManager" as CFString
-        CFPreferencesAppSynchronize(applicationID)
-        return (CFPreferencesCopyAppValue(
-            "GloballyEnabled" as CFString,
-            applicationID
-        ) as? NSNumber)?.boolValue ?? false
     }
 
     private func hasOnScreenWindow(pid: pid_t) -> Bool {

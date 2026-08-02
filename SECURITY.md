@@ -1,12 +1,9 @@
-# Security Policy
+# Security
 
-Traffic Lights+ 使用 macOS 辅助功能权限读取可见窗口的位置，并触发标准关闭、最小化和缩放按钮。应用仅通过 Sparkle 访问项目的 HTTPS 更新源和 GitHub Release，不包含数据收集或遥测代码；更新 ZIP 必须通过内置 EdDSA 公钥验证。
+Macto 使用 macOS 辅助功能权限识别 Dock 点击、最小化窗口，并观察用户指定应用的窗口关闭事件。它不注入其他进程、不修改系统文件，也不进行网络请求。
 
-请不要在公开 Issue 中披露未修复的安全问题。请使用仓库的 [GitHub Private Vulnerability Reporting](https://github.com/Liu223344/traffic-light-plus/security/advisories/new) 提交，并提供：
+如发现安全问题，请不要公开漏洞细节；请通过 GitHub 仓库维护者提供的私密联系方式报告，并附上复现步骤、受影响版本和 macOS 版本。
 
-- 受影响版本；
-- 可复现步骤；
-- 潜在影响；
-- 建议修复方式（如有）。
+## English
 
-维护者确认问题后会协调修复和披露时间。
+Macto uses Accessibility permission only for Dock-click detection, window minimization, and close observation for user-selected apps. It performs no process injection, system-file modification, or network requests. Please report vulnerabilities privately with reproduction steps and affected versions.

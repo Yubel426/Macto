@@ -46,39 +46,28 @@ func drawIcon(size: Int) throws -> Data {
 
     let tileRect = NSRect(x: s * 0.04, y: s * 0.04, width: s * 0.92, height: s * 0.92)
     let tile = NSBezierPath(roundedRect: tileRect, xRadius: s * 0.22, yRadius: s * 0.22)
-    NSColor(red: 0.10, green: 0.12, blue: 0.16, alpha: 1).setFill()
+    NSColor(red: 0.10, green: 0.23, blue: 0.42, alpha: 1).setFill()
     tile.fill()
 
-    let windowRect = NSRect(x: s * 0.13, y: s * 0.19, width: s * 0.74, height: s * 0.62)
-    let window = NSBezierPath(roundedRect: windowRect, xRadius: s * 0.085, yRadius: s * 0.085)
-    NSColor(red: 0.93, green: 0.95, blue: 0.97, alpha: 1).setFill()
-    window.fill()
+    let handleRect = NSRect(x: s * 0.33, y: s * 0.61, width: s * 0.34, height: s * 0.18)
+    let handle = NSBezierPath(roundedRect: handleRect, xRadius: s * 0.055, yRadius: s * 0.055)
+    handle.lineWidth = max(1, s * 0.055)
+    NSColor(red: 0.78, green: 0.87, blue: 0.98, alpha: 1).setStroke()
+    handle.stroke()
 
-    let dividerY = windowRect.maxY - s * 0.24
-    let divider = NSBezierPath()
-    divider.move(to: NSPoint(x: windowRect.minX, y: dividerY))
-    divider.line(to: NSPoint(x: windowRect.maxX, y: dividerY))
-    divider.lineWidth = max(1, s * 0.012)
-    NSColor(red: 0.73, green: 0.76, blue: 0.80, alpha: 1).setStroke()
-    divider.stroke()
+    let toolboxRect = NSRect(x: s * 0.14, y: s * 0.20, width: s * 0.72, height: s * 0.48)
+    let toolbox = NSBezierPath(roundedRect: toolboxRect, xRadius: s * 0.085, yRadius: s * 0.085)
+    NSColor(red: 0.91, green: 0.95, blue: 1.00, alpha: 1).setFill()
+    toolbox.fill()
 
-    let colors: [NSColor] = [
-        NSColor(red: 0.98, green: 0.28, blue: 0.26, alpha: 1),
-        NSColor(red: 1.00, green: 0.70, blue: 0.12, alpha: 1),
-        NSColor(red: 0.16, green: 0.74, blue: 0.32, alpha: 1)
-    ]
-    let diameter = s * 0.16
-    let gap = s * 0.045
-    for (index, color) in colors.enumerated() {
-        let circleRect = NSRect(
-            x: windowRect.minX + s * 0.055 + CGFloat(index) * (diameter + gap),
-            y: dividerY + (windowRect.maxY - dividerY - diameter) / 2,
-            width: diameter,
-            height: diameter
-        )
-        color.setFill()
-        NSBezierPath(ovalIn: circleRect).fill()
-    }
+    let bandRect = NSRect(x: toolboxRect.minX, y: s * 0.40, width: toolboxRect.width, height: s * 0.10)
+    NSColor(red: 0.26, green: 0.55, blue: 0.91, alpha: 1).setFill()
+    bandRect.fill()
+
+    let latchRect = NSRect(x: s * 0.455, y: s * 0.37, width: s * 0.09, height: s * 0.16)
+    let latch = NSBezierPath(roundedRect: latchRect, xRadius: s * 0.02, yRadius: s * 0.02)
+    NSColor(red: 0.98, green: 0.72, blue: 0.18, alpha: 1).setFill()
+    latch.fill()
 
     NSGraphicsContext.restoreGraphicsState()
     guard let data = bitmap.representation(using: .png, properties: [:]) else {
